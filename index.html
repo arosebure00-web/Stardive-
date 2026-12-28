@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080914">
+  <title>STARDIVE AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080914;--panel:#111326;--line:#252945;--blue:#6d8cff;--purple:#a56cff;--muted:#a8acc5}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#20234b 0,#080914 48%);color:#f7f7ff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:720px;margin:auto;padding:26px 18px calc(28px + env(safe-area-inset-bottom))}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-weight:850;letter-spacing:3px;font-size:18px}.brand span{color:#91a5ff}.status{font-size:12px;color:#aeb5d8;border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+    .hero{text-align:center;padding:26px 0 20px}.eyebrow{color:#9da8ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font-size:clamp(30px,8vw,46px);margin:12px 0 8px}.hero p{color:var(--muted);margin:0}
+    .orb-wrap{display:flex;justify-content:center;margin:26px 0 18px}.orb{width:164px;height:164px;border-radius:50%;border:1px solid #6579ff88;background:radial-gradient(circle at 35% 30%,#b5c4ff,#647cff 24%,#322b83 58%,#111326 75%);box-shadow:0 0 38px #687cff55, inset 0 0 24px #dce3ff55;display:grid;place-items:center;position:relative}
+    .orb:before,.orb:after{content:"";position:absolute;inset:-13px;border:1px solid #8795ff55;border-radius:50%;animation:pulse 3s ease-out infinite}.orb:after{inset:-26px;animation-delay:1.5s}.orb.listening{animation:glow 1s ease-in-out infinite alternate}
+    @keyframes pulse{0%{transform:scale(.88);opacity:.7}100%{transform:scale(1.18);opacity:0}}@keyframes glow{to{box-shadow:0 0 65px #9d79ff99,inset 0 0 35px #fff}}
+    .mic{border:0;background:#f7f8ff;color:#171b3d;width:64px;height:64px;border-radius:50%;font-size:27px;cursor:pointer;box-shadow:0 5px 25px #08091499}
+    .state{min-height:22px;color:#bfc5ed;font-size:13px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 22px}
+    button,.send{font:inherit}.secondary{background:#171a32;border:1px solid var(--line);color:#e7e9ff;border-radius:14px;padding:11px 15px;cursor:pointer}.secondary:disabled{opacity:.5}
+    .panel{background:#101225dd;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 12px 40px #0002}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel h2{font-size:14px;margin:0;letter-spacing:.5px}.hint{font-size:12px;color:var(--muted)}
+    #chat{height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 1px 10px}.bubble{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.45;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#303b78}.assistant{align-self:flex-start;background:#1b1e38;border:1px solid #2a2e50}.composer{display:flex;gap:8px}.composer input{min-width:0;flex:1;background:#090b19;border:1px solid var(--line);border-radius:13px;padding:13px;color:white;font-size:16px}.send{background:linear-gradient(110deg,var(--blue),var(--purple));border:0;color:white;border-radius:13px;padding:0 17px;font-weight:700;cursor:pointer}
+    .settings{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.settings label{font-size:13px;color:var(--muted)}select{background:#090b19;color:white;border:1px solid var(--line);padding:9px;border-radius:10px}
+    footer{text-align:center;color:#777e9f;font-size:11px;margin:20px 0 0}.notice{font-size:12px;color:#b8bee0;line-height:1.5}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">STAR<span>DIVE</span> AI</div><div class="status" id="status">● READY</div></header>
+  <section class="hero">
+    <div class="eyebrow">Your personal AI interface</div>
+    <h1>What can I help with?</h1><p>Talk naturally or type a message.</p>
+    <div class="orb-wrap"><div class="orb" id="orb"><button class="mic" id="mic" aria-label="Start voice input">🎙</button></div></div>
+    <div class="state" id="state">Tap the microphone to speak</div>
+    <div class="actions"><button class="secondary" id="stop">Stop voice</button><button class="secondary" id="clear">Clear chat</button></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>CONVERSATION</h2><span class="hint">Private to this browser session</span></div>
+    <div id="chat"><div class="bubble assistant">Hi! I'm Stardive AI. Ask me something, or tap the microphone to speak.</div></div>
+    <form class="composer" id="form"><input id="message" autocomplete="off" placeholder="Message Stardive..." aria-label="Message Stardive"><button class="send" type="submit">Send</button></form>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>VOICE SETTINGS</h2><span class="hint">Browser-supported voices</span></div>
+    <div class="settings"><label for="voice">Voice</label><select id="voice"><option value="">Default voice</option></select><label><input type="checkbox" id="speak" checked> Speak replies</label></div>
+    <p class="notice">Voice input depends on your browser and may require microphone permission. If voice recognition is unavailable, use the message box.</p>
+  </section>
+  <footer>STARDIVE AI · Early web edition</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id), chat=$("chat");
+let history=[],recognition=null,voices=[];
+function setState(t,active=false){$("state").textContent=t;$("status").textContent=active?"● LISTENING":"● READY";$("orb").classList.toggle("listening",active)}
+function addBubble(text,who){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
+function loadVoices(){voices=speechSynthesis.getVoices();$("voice").innerHTML='<option value="">Default voice</option>';voices.forEach((v,i)=>{let o=document.createElement("option");o.value=i;o.textContent=v.name+" ("+v.lang+")";$("voice").appendChild(o)})}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(text){if(!$("speak").checked||!("speechSynthesis" in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);let v=voices[Number($("voice").value)];if(v)u.voice=v;speechSynthesis.speak(u)}
+async function ask(text){
+  if(!text.trim())return;addBubble(text,"user");history.push({role:"user",content:text});$("message").value="";setState("Thinking...");
+  try{
+    const res=await fetch("/.netlify/functions/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12)})});
+    const data=await res.json();if(!res.ok)throw new Error(data.error||"AI service is not configured yet.");
+    const answer=data.reply||"I couldn't create a response.";history.push({role:"assistant",content:answer});addBubble(answer,"assistant");say(answer);setState("Ready when you are");
+  }catch(err){
+    history.pop();const msg=err.message.includes("Failed to fetch")?"The AI server isn't reachable. Check that the site is deployed and try again.":err.message;
+    addBubble(msg+" You can still test the interface and voice input.","assistant");setState("AI connection needs setup");
+  }
+}
+$("form").addEventListener("submit",e=>{e.preventDefault();ask($("message").value)});
+$("clear").onclick=()=>{history=[];chat.innerHTML="";addBubble("Chat cleared. What would you like to talk about?","assistant");speechSynthesis?.cancel();setState("Ready when you are")};
+$("stop").onclick=()=>{if(recognition)recognition.stop();if("speechSynthesis"in window)speechSynthesis.cancel();setState("Voice stopped")};
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("mic").onclick=()=>{
+  if(!SpeechRecognition){setState("Voice input isn't supported here. Please type instead.");return}
+  if(recognition){recognition.stop();recognition=null}
+  recognition=new SpeechRecognition();recognition.lang="en-US";recognition.interimResults=false;recognition.maxAlternatives=1;
+  recognition.onstart=()=>setState("Listening... speak now",true);
+  recognition.onresult=e=>{const text=e.results[0][0].transcript;$("message").value=text;setState("Heard you. Sending...");ask(text)};
+  recognition.onerror=e=>setState("Microphone: "+e.error+". You can type instead.");
+  recognition.onend=()=>{$("orb").classList.remove("listening");$("status").textContent="● READY"};
+  try{recognition.start()}catch(e){setState("Couldn't start microphone. Try again.")}
+};
+</script>
+</body></html>
